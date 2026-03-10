@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SHIELDNET — Protection Anti-Dox</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Space+Mono:wght@400;700&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --c: #00f5ff; --c2: #ff2d55;
+    --cdim: rgba(0,245,255,0.12); --cglow: rgba(0,245,255,0.18); --rglow: rgba(255,45,85,0.15);
+    --bg: #030507; --bg2: #070b0f; --surf: #0c1520; --surf2: #101d2a;
+    --txt: #ddeef5; --dim: #4d7a8a; --border: rgba(0,245,255,0.1); --rborder: rgba(255,45,85,0.25);
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body { background: var(--bg); color: var(--txt); font-family: 'DM Sans', sans-serif; overflow-x: hidden; }
+  body::before {
+    content: ''; position: fixed; inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.035'/%3E%3C/svg%3E");
+    pointer-events: none; z-index: 9999; opacity: 0.5;
+  }
+  body::after {
+    content: ''; position: fixed; inset: 0;
+    background: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0,0,0,0.025) 2px, rgba(0,0,0,0.025) 4px);
+    pointer-events: none; z-index: 9998;
+  }
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 200;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 18px 56px; background: rgba(3,5,7,0.92);
+    backdrop-filter: blur(12px); border-bottom: 1px solid var(--border);
+  }
+  .logo { font-family: 'Bebas Neue', sans-serif; font-size: 26px; letter-spacing: 5px; color: var(--c); text-shadow: 0 0 20px var(--c), 0 0 40px rgba(0,245,255,0.25); text-decoration: none; }
+  .logo em { color: var(--txt); font-style: normal; }
+  .nav-links { display: flex; gap: 36px; list-style: none; }
+  .nav-links a { font-family: 'Space Mono', monospace; font-size: 10px; letter-spacing: 2.5px; text-transform: uppercase; color: var(--dim); text-decoration: none; transition: color 0.2s; position: relative; }
+  .nav-links a::after { content: ''; position: absolute; bottom: -4px; left: 0; right: 0; height: 1px; background: var(--c); transform: scaleX(0); transition: transform 0.2s; }
+  .nav-links a:hover { color: var(--c); }
+  .nav-links a:hover::after { transform: scaleX(1); }
+  .nav-btn { font-family: 'Space Mono', monospace; font-size: 10px; letter-spacing: 2px; text-transform: uppercase; color: var(--bg); background: var(--c); border: none; padding: 10px 22px; cursor: pointer; text-decoration: none; clip-path: polygon(8px 0%, 100% 0%, calc(100% - 8px) 100%, 0% 100%); transition: all 0.2s; }
+  .nav-btn:hover { background: #fff; box-shadow: 0 0 20px var(--c); }
+
+  #hero { min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 140px 40px 80px; text-align: center; position: relative; overflow: hidden; }
+  .hero-grid { position: absolute; inset: 0; background-image: linear-gradient(var(--border) 1px, transparent 1px), linear-gradient(90deg, var(--border) 1px, transparent 1px); background-size: 55px 55px; mask-image: radial-gradient(ellipse 75% 65% at 50% 50%, black 20%, transparent 100%); }
+  .hero-orb { position: absolute; width: 700px; height: 700px; background: radial-gradient(circle, rgba(0,245,255,0.06) 0%, transparent 65%); top: 50%; left: 50%; transform: translate(-50%, -50%); pointer-events: none; }
+  .hero-orb2 { position: absolute; width: 400px; height: 400px; background: radial-gradient(circle, rgba(255,45,85,0.04) 0%, transparent 65%); top: 30%; left: 65%; pointer-events: none; }
+  .hero-badge { font-family: 'Space Mono', monospace; font-size: 10px; letter-spacing: 4px; color: var(--c2); text-transform: uppercase; border: 1px solid var(--rborder); padding: 6px 20px; margin-bottom: 28px; display: inline-flex; align-items: center; gap: 8px; animation: fadeUp 0.7s ease both; }
+  .dot-red { width: 6px; height: 6px; border-radius: 50%; background: var(--c2); animation: pulse-red 1.5s infinite; }
+  @keyframes pulse-red { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:0.5;transform:scale(1.4)} }
+  .hero-title { font-family: 'Bebas Neue', sans-serif; font-size: clamp(64px, 13vw, 150px); line-height: 0.88; letter-spacing: 6px; animation: fadeUp 0.7s 0.1s ease both; }
+  .hero-title .acc { color: var(--c); text-shadow: 0 0 40px var(--c), 0 0 80px rgba(0,245,255,0.3); }
+  .hero-sub { font-family: 'Space Mono', monospace; font-size: 12px; letter-spacing: 1.5px; color: var(--dim); line-height: 1.9; max-width: 520px; margin: 24px auto 0; animation: fadeUp 0.7s 0.2s ease both; }
+  .hero-btns { display: flex; gap: 14px; margin-top: 44px; justify-content: center; flex-wrap: wrap; animation: fadeUp 0.7s 0.3s ease both; }
+  .btn-p { font-family: 'Space Mono', monospace; font-size: 11px; letter-spacing: 2px; text-transform: uppercase; color: var(--bg); background: var(--c); border: none; padding: 15px 34px; cursor: pointer; text-decoration: none; clip-path: polygon(10px 0%, 100% 0%, calc(100% - 10px) 100%, 0% 100%); transition: all 0.25s; display: inline-flex; align-items: center; gap: 8px; }
+  .btn-p:hover { background: #fff; box-shadow: 0 0 30px var(--c), 0 0 60px rgba(0,245,255,0.25); transform: translateY(-2px); }
+  .btn-s { font-family: 'Space Mono', monospace; font-size: 11px; letter-spacing: 2px; text-transform: uppercase; color: var(--c); background: transparent; border: 1px solid var(--border); padding: 15px 34px; cursor: pointer; text-decoration: none; clip-path: polygon(10px 0%, 100% 0%, calc(100% - 10px) 100%, 0% 100%); transition: all 0.25s; }
+  .btn-s:hover { border-color: var(--c); background: var(--cdim); }
+
+  .alert-banner { background: linear-gradient(90deg, rgba(255,45,85,0.08), rgba(255,45,85,0.04), rgba(255,45,85,0.08)); border-top: 1px solid var(--rborder); border-bottom: 1px solid var(--rborder); padding: 16px 40px; text-align: center; }
+  .alert-banner p { font-family: 'Space Mono', monospace; font-size: 11px; letter-spacing: 2px; color: var(--c2); text-transform: uppercase; display: flex; align-items: center; justify-content: center; gap: 12px; flex-wrap: wrap; }
+
+  .section-wrap { max-width: 1280px; margin: 0 auto; padding: 90px 56px; }
+  .stag { font-family: 'Space Mono', monospace; font-size: 10px; letter-spacing: 4px; color: var(--c); text-transform: uppercase; display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+  .stag::before { content: ''; width: 22px; height: 1px; background: var(--c); }
+  .stitle { font-family: 'Bebas Neue', sans-serif; font-size: clamp(32px, 4.5vw, 58px); letter-spacing: 3px; line-height: 1; margin-bottom: 52px; }
+
+  .threat-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 2px; }
+  .threat-card { background: var(--surf); border: 1px solid var(--border); padding: 32px 24px; text-align: center; position: relative; overflow: hidden; transition: all 0.3s; }
+  .threat-card::before { content: ''; position: absolute; bottom: 0; left: 0; right: 0; height: 2px; background: var(--c2); transform: scaleX(0.3); transition: transform 0.3s; }
+  .threat-card:hover { background: var(--surf2); border-color: rgba(255,45,85,0.3); }
+  .threat-card:hover::before { transform: scaleX(1); }
+  .threat-num { font-family: 'Bebas Neue', sans-serif; font-size: 48px; color: var(--c2); text-shadow: 0 0 20px rgba(255,45,85,0.4); display: block; letter-spacing: 2px; }
+  .threat-label { font-family: 'Space Mono', monospace; font-size: 9px; letter-spacing: 2.5px; color: var(--dim); text-transform: uppercase; margin-top: 6px; display: block; line-height: 1.6; }
+
+  .guides-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .guide-card { background: var(--surf); border: 1px solid var(--border); padding: 36px 28px; position: relative; overflow: hidden; transition: all 0.3s; }
+  .guide-card:hover { background: var(--surf2); border-color: rgba(0,245,255,0.3); transform: translateY(-4px); box-shadow: 0 20px 40px rgba(0,0,0,0.3), 0 0 30px rgba(0,245,255,0.05); }
+  .guide-card::after { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px; background: linear-gradient(90deg, var(--c), transparent); transform: scaleX(0); transition: transform 0.3s; transform-origin: left; }
+  .guide-card:hover::after { transform: scaleX(1); }
+  .guide-num { font-family: 'Bebas Neue', sans-serif; font-size: 13px; letter-spacing: 3px; color: var(--c); margin-bottom: 20px; display: block; }
+  .guide-icon { font-size: 32px; margin-bottom: 16px; display: block; }
+  .guide-title { font-family: 'Bebas Neue', sans-serif; font-size: 26px; letter-spacing: 2px; margin-bottom: 12px; }
+  .guide-desc { font-size: 13px; color: var(--dim); line-height: 1.75; margin-bottom: 20px; }
+  .guide-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+  .tag { font-family: 'Space Mono', monospace; font-size: 9px; letter-spacing: 1.5px; color: var(--c); text-transform: uppercase; border: 1px solid var(--border); padding: 3px 10px; }
+  .tag.red { color: var(--c2); border-color: var(--rborder); }
+
+  #checklist { background: var(--bg2); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+  .checklist-wrap { display: grid; grid-template-columns: 1fr 1fr; gap: 60px; align-items: start; }
+  .checklist-intro p { font-size: 14px; color: var(--dim); line-height: 1.8; margin-bottom: 24px; }
+  .progress-wrap { margin-top: 32px; }
+  .progress-label { font-family: 'Space Mono', monospace; font-size: 10px; letter-spacing: 2px; color: var(--c); text-transform: uppercase; margin-bottom: 10px; display: flex; justify-content: space-between; }
+  .progress-bar { height: 4px; background: var(--surf2); position: relative; overflow: hidden; }
+  .progress-fill { height: 100%; background: linear-gradient(90deg, var(--c), rgba(0,245,255,0.4)); width: 0%; transition: width 0.8s ease; box-shadow: 0 0 10px var(--c); }
+  .checklist-items { display: flex; flex-direction: column; gap: 10px; }
+  .check-item { background: var(--surf); border: 1px solid var(--border); padding: 16px 20px; display: flex; align-items: flex-start; gap: 14px; cursor: pointer; transition: all 0.2s; user-select: none; }
+  .check-item:hover { border-color: rgba(0,245,255,0.25); background: var(--surf2); }
+  .check-item.done { border-color: rgba(0,245,255,0.2); background: rgba(0,245,255,0.03); }
+  .check-box { width: 18px; height: 18px; border: 1px solid var(--dim); flex-shrink: 0; display: flex; align-items: center; justify-content: center; transition: all 0.2s; margin-top: 1px; }
+  .check-item.done .check-box { background: var(--c); border-color: var(--c); }
+  .check-icon { font-size: 10px; color: var(--bg); display: none; }
+  .check-item.done .check-icon { display: block; }
+  .check-title { font-size: 14px; font-weight: 500; margin-bottom: 3px; }
+  .check-item.done .check-title { color: var(--dim); text-decoration: line-through; }
+  .check-sub { font-family: 'Space Mono', monospace; font-size: 10px; color: var(--dim); letter-spacing: 1px; }
+  .check-level { font-family: 'Space Mono', monospace; font-size: 9px; letter-spacing: 1.5px; text-transform: uppercase; padding: 2px 8px; flex-shrink: 0; margin-top: 2px; }
+  .level-easy { color: #00e676; border: 1px solid rgba(0,230,118,0.3); }
+  .level-med { color: #ffb300; border: 1px solid rgba(255,179,0,0.3); }
+  .level-hard { color: var(--c2); border: 1px solid var(--rborder); }
+
+  .doxed-alert { background: linear-gradient(135deg, rgba(255,45,85,0.06), rgba(255,45,85,0.02)); border: 1px solid var(--rborder); padding: 24px 28px; margin-bottom: 40px; display: flex; align-items: flex-start; gap: 16px; }
+  .alert-icon { font-size: 24px; flex-shrink: 0; }
+  .alert-title { font-family: 'Bebas Neue', sans-serif; font-size: 20px; letter-spacing: 2px; color: var(--c2); margin-bottom: 6px; }
+  .alert-text { font-size: 13px; color: var(--dim); line-height: 1.7; }
+  .steps-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+  .step-card { background: var(--surf); border: 1px solid var(--border); padding: 28px; display: flex; gap: 20px; align-items: flex-start; transition: all 0.3s; }
+  .step-card:hover { border-color: rgba(0,245,255,0.25); background: var(--surf2); }
+  .step-num { font-family: 'Bebas Neue', sans-serif; font-size: 38px; letter-spacing: 2px; color: var(--c); opacity: 0.4; flex-shrink: 0; line-height: 1; }
+  .step-title { font-family: 'Bebas Neue', sans-serif; font-size: 22px; letter-spacing: 1.5px; margin-bottom: 8px; }
+  .step-desc { font-size: 13px; color: var(--dim); line-height: 1.75; }
+  .step-urgency { font-family: 'Space Mono', monospace; font-size: 9px; letter-spacing: 2px; text-transform: uppercase; color: var(--c2); margin-top: 10px; display: flex; align-items: center; gap: 6px; }
+  .step-urgency::before { content: ''; width: 6px; height: 1px; background: var(--c2); }
+
+  .faq-list { display: flex; flex-direction: column; gap: 2px; }
+  .faq-item { background: var(--surf); border: 1px solid var(--border); overflow: hidden; }
+  .faq-q { padding: 22px 28px; cursor: pointer; display: flex; align-items: center; justify-content: space-between; transition: background 0.2s; }
+  .faq-q:hover { background: var(--surf2); }
+  .faq-q-text { font-family: 'Space Mono', monospace; font-size: 12px; letter-spacing: 1px; color: var(--txt); line-height: 1.5; }
+  .faq-arrow { width: 24px; height: 24px; border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; flex-shrink: 0; transition: all 0.3s; color: var(--c); font-size: 12px; }
+  .faq-item.open .faq-arrow { transform: rotate(45deg); border-color: var(--c); background: var(--cdim); }
+  .faq-a { max-height: 0; overflow: hidden; transition: max-height 0.35s ease, padding 0.35s ease; padding: 0 28px; }
+  .faq-item.open .faq-a { max-height: 300px; padding: 0 28px 22px; }
+  .faq-a p { font-size: 13px; color: var(--dim); line-height: 1.8; border-left: 2px solid var(--c); padding-left: 16px; }
+  .faq-a a { color: var(--c); text-decoration: none; }
+  .faq-a a:hover { text-decoration: underline; }
+
+  footer { background: var(--surf); border-top: 1px solid var(--border); padding: 40px 56px; display: flex; align-items: center; justify-content: space-between; }
+  .footer-logo { font-family: 'Bebas Neue', sans-serif; font-size: 22px; letter-spacing: 5px; color: var(--c); }
+  .footer-links { display: flex; gap: 28px; list-style: none; }
+  .footer-links a { font-family: 'Space Mono', monospace; font-size: 10px; letter-spacing: 2px; color: var(--dim); text-decoration: none; text-transform: uppercase; transition: color 0.2s; }
+  .footer-links a:hover { color: var(--c); }
+  .footer-copy { font-family: 'Space Mono', monospace; font-size: 10px; color: var(--dim); }
+
+  @keyframes fadeUp { from{opacity:0;transform:translateY(20px)} to{opacity:1;transform:translateY(0)} }
+  .fi { opacity: 0; transform: translateY(18px); transition: opacity 0.6s ease, transform 0.6s ease; }
+  .fi.v { opacity: 1; transform: translateY(0); }
+
+  .scroll-top { position: fixed; bottom: 32px; right: 32px; z-index: 100; width: 44px; height: 44px; background: var(--surf); border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; cursor: pointer; transition: all 0.2s; font-size: 16px; color: var(--c); text-decoration: none; opacity: 0; pointer-events: none; }
+  .scroll-top.show { opacity: 1; pointer-events: all; }
+  .scroll-top:hover { border-color: var(--c); background: var(--cdim); box-shadow: 0 0 20px var(--c); }
+
+  @media(max-width:900px) {
+    nav { padding: 18px 20px; }
+    .nav-links { display: none; }
+    .section-wrap { padding: 60px 20px; }
+    .threat-grid { grid-template-columns: repeat(2,1fr); }
+    .guides-grid { grid-template-columns: 1fr; }
+    .checklist-wrap { grid-template-columns: 1fr; }
+    .steps-grid { grid-template-columns: 1fr; }
+    footer { flex-direction: column; gap: 20px; text-align: center; }
+    .footer-links { flex-wrap: wrap; justify-content: center; }
+  }
+</style>
+</head>
+<body>
+
+<a href="#" class="scroll-top" id="scrollTop">↑</a>
+
+<nav>
+  <a href="#" class="logo">SHIELD<em>NET</em></a>
+  <ul class="nav-links">
+    <li><a href="#guides">Guides</a></li>
+    <li><a href="#checklist">Checklist</a></li>
+    <li><a href="#doxed">Je suis doxé</a></li>
+    <li><a href="#faq">FAQ</a></li>
+  </ul>
+  <a href="#checklist" class="nav-btn">Évaluer ma sécurité</a>
+</nav>
+
+<section id="hero">
+  <div class="hero-grid"></div>
+  <div class="hero-orb"></div>
+  <div class="hero-orb2"></div>
+  <div class="hero-badge"><div class="dot-red"></div>Menace réelle — Protège-toi maintenant</div>
+  <h1 class="hero-title">ANTI<br><span class="acc">DOX</span></h1>
+  <p class="hero-sub">Comprendre, prévenir et réagir face au doxing.<br>Guides pratiques pour protéger ton identité en ligne.</p>
+  <div class="hero-btns">
+    <a href="#guides" class="btn-p">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+      Voir les guides
+    </a>
+    <a href="#doxed" class="btn-s">Je suis doxé →</a>
+  </div>
+</section>
+
+<div class="alert-banner">
+  <p>⚠ &nbsp;Le doxing est illégal en France — Article 226-1 du Code pénal &nbsp;·&nbsp; Signale sur <a href="https://www.cybermalveillance.gouv.fr" target="_blank" style="color:var(--c2)">cybermalveillance.gouv.fr</a></p>
+</div>
+
+<!-- STATS -->
+<div class="section-wrap">
+  <div class="stag fi">Pourquoi c'est sérieux</div>
+  <h2 class="stitle fi">LE DOXING EN CHIFFRES</h2>
+  <div class="threat-grid fi">
+    <div class="threat-card"><span class="threat-num">1/4</span><span class="threat-label">Internautes victimes<br>de harcèlement en ligne</span></div>
+    <div class="threat-card"><span class="threat-num">72%</span><span class="threat-label">Des victimes ne savent<br>pas comment réagir</span></div>
+    <div class="threat-card"><span class="threat-num">48h</span><span class="threat-label">Délai critique pour<br>limiter les dégâts</span></div>
+    <div class="threat-card"><span class="threat-num">90%</span><span class="threat-label">Des cas auraient pu<br>être prévenus</span></div>
+  </div>
+</div>
+
+<!-- GUIDES -->
+<div id="guides" style="background:var(--bg2);border-top:1px solid var(--border);border-bottom:1px solid var(--border)">
+  <div class="section-wrap">
+    <div class="stag fi">Protection</div>
+    <h2 class="stitle fi">GUIDES DE PROTECTION</h2>
+    <div class="guides-grid fi">
+      <div class="guide-card">
+        <span class="guide-num">01</span><span class="guide-icon">🌐</span>
+        <div class="guide-title">Empreinte numérique</div>
+        <p class="guide-desc">Tes infos sont partout sur internet sans que tu le saches. Apprends à te googler, supprimer tes traces sur les data brokers, et nettoyer tes anciennes inscriptions.</p>
+        <div class="guide-tags"><span class="tag">Débutant</span><span class="tag">Prioritaire</span></div>
+      </div>
+      <div class="guide-card">
+        <span class="guide-num">02</span><span class="guide-icon">🔐</span>
+        <div class="guide-title">Sécuriser ses comptes</div>
+        <p class="guide-desc">Mots de passe uniques, 2FA sur tout, emails jetables pour les inscriptions, séparation vie perso / publique. Les bases qui changent tout.</p>
+        <div class="guide-tags"><span class="tag">Essentiel</span><span class="tag red">Urgent</span></div>
+      </div>
+      <div class="guide-card">
+        <span class="guide-num">03</span><span class="guide-icon">📱</span>
+        <div class="guide-title">Réseaux sociaux</div>
+        <p class="guide-desc">Paramètres de confidentialité, risques des métadonnées dans tes photos, dangers des check-ins de localisation et des stories en temps réel.</p>
+        <div class="guide-tags"><span class="tag">Instagram</span><span class="tag">Discord</span><span class="tag">Twitter/X</span></div>
+      </div>
+      <div class="guide-card">
+        <span class="guide-num">04</span><span class="guide-icon">🎮</span>
+        <div class="guide-title">Gaming & Discord</div>
+        <p class="guide-desc">IP via appels Discord, liens entre pseudo gaming et identité réelle, risques des bots, dangers des serveurs publics. Spécifique communauté.</p>
+        <div class="guide-tags"><span class="tag">Discord</span><span class="tag red">IP Leak</span><span class="tag">VPN</span></div>
+      </div>
+      <div class="guide-card">
+        <span class="guide-num">05</span><span class="guide-icon">🛡️</span>
+        <div class="guide-title">Outils de protection</div>
+        <p class="guide-desc">VPN fiables, gestionnaires de mots de passe, emails alias (SimpleLogin, AnonAddy), navigateurs privacy-first, et extensions essentielles.</p>
+        <div class="guide-tags"><span class="tag">VPN</span><span class="tag">Bitwarden</span><span class="tag">Tor</span></div>
+      </div>
+      <div class="guide-card">
+        <span class="guide-num">06</span><span class="guide-icon">🏠</span>
+        <div class="guide-title">Adresse & identité IRL</div>
+        <p class="guide-desc">Comment ton adresse postale fuite en ligne, risques des livraisons visibles, protection de ton nom légal dans les registres publics.</p>
+        <div class="guide-tags"><span class="tag red">Avancé</span><span class="tag">RGPD</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- CHECKLIST -->
+<section id="checklist">
+  <div class="section-wrap">
+    <div class="stag fi">Évaluation</div>
+    <h2 class="stitle fi">CHECKLIST SÉCURITÉ</h2>
+    <div class="checklist-wrap fi">
+      <div class="checklist-intro">
+        <p>Coche les mesures que tu as déjà appliquées pour évaluer ton niveau de protection contre le doxing.</p>
+        <p>Commence par les points <span style="color:#00e676">faciles</span> puis monte progressivement.</p>
+        <div class="progress-wrap">
+          <div class="progress-label"><span>Progression</span><span id="progress-pct">0 / 12</span></div>
+          <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+        </div>
+        <div style="margin-top:28px;padding:20px;background:var(--surf);border:1px solid var(--border)">
+          <div style="font-family:'Space Mono',monospace;font-size:10px;letter-spacing:2px;color:var(--c);text-transform:uppercase;margin-bottom:12px">Niveaux</div>
+          <div style="display:flex;flex-direction:column;gap:8px">
+            <div style="display:flex;align-items:center;gap:10px;font-size:12px;color:var(--dim)"><span style="color:#00e676;font-family:'Space Mono',monospace;font-size:9px;border:1px solid rgba(0,230,118,0.3);padding:2px 8px">FACILE</span>Rapide à faire, impact immédiat</div>
+            <div style="display:flex;align-items:center;gap:10px;font-size:12px;color:var(--dim)"><span style="color:#ffb300;font-family:'Space Mono',monospace;font-size:9px;border:1px solid rgba(255,179,0,0.3);padding:2px 8px">MOYEN</span>Quelques minutes de config</div>
+            <div style="display:flex;align-items:center;gap:10px;font-size:12px;color:var(--dim)"><span style="color:var(--c2);font-family:'Space Mono',monospace;font-size:9px;border:1px solid var(--rborder);padding:2px 8px">AVANCÉ</span>Demande un peu de temps</div>
+          </div>
+        </div>
+      </div>
+      <div class="checklist-items" id="checklistItems">
+        <div class="check-item" onclick="toggleCheck(this)">
+          <div class="check-box"><span class="check-icon">✓</span></div>
+          <div class="check-text"><div class="check-title">Activer le 2FA sur Discord</div><div class="check-sub">Paramètres → Mon compte → Auth. à deux facteurs</div></div>
+          <span class="check-level level-easy">Facile</span>
+        </div>
+        <div class="check-item" onclick="toggleCheck(this)">
+          <div class="check-box"><span class="check-icon">✓</span></div>
+          <div class="check-text"><div class="check-title">Mettre le profil Discord en privé</div><div class="check-sub">Désactiver l'affichage du serveur commun</div></div>
+          <span class="check-level level-easy">Facile</span>
+        </div>
+        <div class="check-item" onclick="toggleCheck(this)">
+          <div class="check-box"><span class="check-icon">✓</span></div>
+          <div class="check-text"><div class="check-title">Se googler soi-même</div><div class="check-sub">Cherche ton pseudo + nom pour voir ce qui est visible</div></div>
+          <span class="check-level level-easy">Facile</span>
+        </div>
+        <div class="check-item" onclick="toggleCheck(this)">
+          <div class="check-box"><span class="check-icon">✓</span></div>
+          <div class="check-text"><div class="check-title">Passer Instagram / Twitter en privé</div><div class="check-sub">Ou au moins séparer compte public et perso</div></div>
+          <span class="check-level level-easy">Facile</span>
+        </div>
+        <div class="check-item" onclick="toggleCheck(this)">
+          <div class="check-box"><span class="check-icon">✓</span></div>
+          <div class="check-text"><div class="check-title">Utiliser un mot de passe unique par site</div><div class="check-sub">Bitwarden ou KeePass recommandés (gratuit)</div></div>
+          <span class="check-level level-med">Moyen</span>
+        </div>
+        <div class="check-item" onclick="toggleCheck(this)">
+          <div class="check-box"><span class="check-icon">✓</span></div>
+          <div class="check-text"><div class="check-title">Désactiver la géolocalisation dans les photos</div><div class="check-sub">Les métadonnées EXIF peuvent révéler ton adresse</div></div>
+          <span class="check-level level-med">Moyen</span>
+        </div>
+        <div class="check-item" onclick="toggleCheck(this)">
+          <div class="check-box"><span class="check-icon">✓</span></div>
+          <div class="check-text"><div class="check-title">Utiliser une adresse email dédiée en ligne</div><div class="check-sub">SimpleLogin ou AnonAddy pour les inscriptions</div></div>
+          <span class="check-level level-med">Moyen</span>
+        </div>
+        <div class="check-item" onclick="toggleCheck(this)">
+          <div class="check-box"><span class="check-icon">✓</span></div>
+          <div class="check-text"><div class="check-title">Ne jamais rejoindre d'appels Discord inconnus</div><div class="check-sub">Les appels révèlent ton IP en peer-to-peer</div></div>
+          <span class="check-level level-med">Moyen</span>
+        </div>
+        <div class="check-item" onclick="toggleCheck(this)">
+          <div class="check-box"><span class="check-icon">✓</span></div>
+          <div class="check-text"><div class="check-title">Vérifier les data brokers</div><div class="check-sub">Spokeo, PeopleFinder — demander la suppression</div></div>
+          <span class="check-level level-hard">Avancé</span>
+        </div>
+        <div class="check-item" onclick="toggleCheck(this)">
+          <div class="check-box"><span class="check-icon">✓</span></div>
+          <div class="check-text"><div class="check-title">Utiliser un VPN fiable</div><div class="check-sub">Mullvad ou ProtonVPN (no-log, payant conseillé)</div></div>
+          <span class="check-level level-hard">Avancé</span>
+        </div>
+        <div class="check-item" onclick="toggleCheck(this)">
+          <div class="check-box"><span class="check-icon">✓</span></div>
+          <div class="check-text"><div class="check-title">Séparer pseudos jeu / vie perso</div><div class="check-sub">Jamais le même pseudo sur gaming et comptes perso</div></div>
+          <span class="check-level level-hard">Avancé</span>
+        </div>
+        <div class="check-item" onclick="toggleCheck(this)">
+          <div class="check-box"><span class="check-icon">✓</span></div>
+          <div class="check-text"><div class="check-title">Exercer son droit RGPD de suppression</div><div class="check-sub">Envoyer des demandes aux sites qui t'indexent</div></div>
+          <span class="check-level level-hard">Avancé</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SI TU ES DOXÉ -->
+<div id="doxed" style="background:var(--bg2);border-top:1px solid var(--border);border-bottom:1px solid var(--border)">
+  <div class="section-wrap">
+    <div class="stag fi">Réaction immédiate</div>
+    <h2 class="stitle fi">TU ES DOXÉ — QUE FAIRE ?</h2>
+    <div class="doxed-alert fi">
+      <span class="alert-icon">⚡</span>
+      <div>
+        <div class="alert-title">AGIS DANS LES 48 PREMIÈRES HEURES</div>
+        <p class="alert-text">Plus tu réagis vite, plus tu limites la propagation. Suis ces étapes dans l'ordre. Garde ton calme — une réaction précipitée peut aggraver la situation.</p>
+      </div>
+    </div>
+    <div class="steps-grid fi">
+      <div class="step-card">
+        <div class="step-num">01</div>
+        <div><div class="step-title">Documenter les preuves</div><p class="step-desc">Fais des captures d'écran de tout — posts, messages, profils des agresseurs. Ces preuves sont nécessaires pour porter plainte. Utilise un outil comme GoFullPage.</p><div class="step-urgency">Priorité absolue</div></div>
+      </div>
+      <div class="step-card">
+        <div class="step-num">02</div>
+        <div><div class="step-title">Signaler & faire supprimer</div><p class="step-desc">Signale le contenu sur chaque plateforme (Discord, Twitter, Reddit…). Contacte directement le support pour les suppressions urgentes en mentionnant le doxing.</p><div class="step-urgency">Faire en premier</div></div>
+      </div>
+      <div class="step-card">
+        <div class="step-num">03</div>
+        <div><div class="step-title">Sécuriser tes comptes</div><p class="step-desc">Change tous tes mots de passe immédiatement. Active le 2FA partout. Si ton email est compromis, crée-en un nouveau et migre tes comptes importants.</p><div class="step-urgency">Urgent</div></div>
+      </div>
+      <div class="step-card">
+        <div class="step-num">04</div>
+        <div><div class="step-title">Porter plainte</div><p class="step-desc">Rends-toi au commissariat avec tes preuves. Tu peux aussi signaler en ligne sur <a href="https://www.cybermalveillance.gouv.fr" target="_blank" style="color:var(--c)">cybermalveillance.gouv.fr</a>. Le doxing est un délit passible de sanctions pénales.</p><div class="step-urgency">Dans les 48h</div></div>
+      </div>
+      <div class="step-card">
+        <div class="step-num">05</div>
+        <div><div class="step-title">Alerter tes proches</div><p class="step-desc">Préviens ta famille et tes amis proches que tes infos circulent. Ils pourraient être contactés ou harcelés aussi. Explique-leur de ne pas interagir avec les agresseurs.</p><div class="step-urgency">Important</div></div>
+      </div>
+      <div class="step-card">
+        <div class="step-num">06</div>
+        <div><div class="step-title">Limiter l'exposition future</div><p class="step-desc">Passe tous tes comptes en privé temporairement. Ne réponds pas aux provocations. Utilise un VPN. Contacte les data brokers pour demander la suppression de tes données.</p><div class="step-urgency">Moyen terme</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- FAQ -->
+<section id="faq">
+  <div class="section-wrap">
+    <div class="stag fi">Questions fréquentes</div>
+    <h2 class="stitle fi">FAQ</h2>
+    <div class="faq-list fi">
+      <div class="faq-item">
+        <div class="faq-q" onclick="toggleFaq(this)"><span class="faq-q-text">C'est quoi exactement le doxing ?</span><div class="faq-arrow">+</div></div>
+        <div class="faq-a"><p>Le doxing consiste à rechercher et publier publiquement des informations privées sur une personne (nom réel, adresse, numéro de téléphone, lieu de travail) sans son consentement, dans le but de la harceler ou lui nuire.</p></div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q" onclick="toggleFaq(this)"><span class="faq-q-text">Est-ce que le doxing est illégal en France ?</span><div class="faq-arrow">+</div></div>
+        <div class="faq-a"><p>Oui. Le doxing peut être qualifié d'atteinte à la vie privée (Article 226-1 du Code pénal), de harcèlement en ligne (Article 222-33-2-2), ou de violation du RGPD. Les peines peuvent aller jusqu'à 1 an d'emprisonnement et 45 000 € d'amende selon la gravité.</p></div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q" onclick="toggleFaq(this)"><span class="faq-q-text">Comment savoir si on est en train de se faire doxer ?</span><div class="faq-arrow">+</div></div>
+        <div class="faq-a"><p>Signaux d'alerte : quelqu'un connaît ton nom réel alors que tu ne l'as pas donné, tu reçois des messages menaçants, ton adresse ou d'autres infos perso circulent dans un groupe ou serveur, ou tu vois tes infos publiées sur un forum.</p></div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q" onclick="toggleFaq(this)"><span class="faq-q-text">Un VPN suffit-il à me protéger ?</span><div class="faq-arrow">+</div></div>
+        <div class="faq-a"><p>Non, un VPN protège uniquement ton adresse IP. Il ne cache pas ton nom réel, tes photos, ton email ou tes autres informations. La protection complète passe par une hygiène numérique globale : mots de passe uniques, 2FA, paramètres de confidentialité, et séparation des identités en ligne.</p></div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q" onclick="toggleFaq(this)"><span class="faq-q-text">Peut-on retrouver mon adresse via Discord ?</span><div class="faq-arrow">+</div></div>
+        <div class="faq-a"><p>Pas directement, mais ton IP peut être récupérée via les appels vocaux Discord (peer-to-peer), via des liens piégés (IP grabbers), ou via des bots malveillants. Avec ton IP, une personne peut localiser approximativement ta ville. Active un VPN et n'accepte jamais d'appels de personnes inconnues.</p></div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q" onclick="toggleFaq(this)"><span class="faq-q-text">Où signaler si je suis victime de doxing ?</span><div class="faq-arrow">+</div></div>
+        <div class="faq-a"><p>En France : <a href="https://www.cybermalveillance.gouv.fr" target="_blank">cybermalveillance.gouv.fr</a> pour un signalement en ligne, ou directement au commissariat de police avec tes preuves. Tu peux aussi contacter la CNIL pour les violations de données personnelles sur <a href="https://www.cnil.fr" target="_blank">cnil.fr</a>.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="footer-logo">SHIELDNET</div>
+  <ul class="footer-links">
+    <li><a href="#guides">Guides</a></li>
+    <li><a href="#checklist">Checklist</a></li>
+    <li><a href="#doxed">Je suis doxé</a></li>
+    <li><a href="#faq">FAQ</a></li>
+  </ul>
+  <span class="footer-copy">© 2025 SHIELDNET — Information & Protection</span>
+</footer>
+
+<script>
+  const obs = new IntersectionObserver(entries => {
+    entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('v'); });
+  }, { threshold: 0.08 });
+  document.querySelectorAll('.fi').forEach(el => obs.observe(el));
+
+  const scrollBtn = document.getElementById('scrollTop');
+  window.addEventListener('scroll', () => { scrollBtn.classList.toggle('show', window.scrollY > 400); });
+
+  const TOTAL = 12;
+  function updateProgress() {
+    const done = document.querySelectorAll('.check-item.done').length;
+    document.getElementById('progressFill').style.width = (done / TOTAL * 100) + '%';
+    document.getElementById('progress-pct').textContent = done + ' / ' + TOTAL;
+  }
+  function toggleCheck(el) { el.classList.toggle('done'); updateProgress(); }
+
+  function toggleFaq(btn) {
+    const item = btn.parentElement;
+    const isOpen = item.classList.contains('open');
+    document.querySelectorAll('.faq-item.open').forEach(i => i.classList.remove('open'));
+    if (!isOpen) item.classList.add('open');
+  }
+</script>
+</body>
+</html>
